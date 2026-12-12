@@ -11,7 +11,7 @@
 --             customer follows it on track-order.html).
 -- ============================================================
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------- Categories (the 5 store categories) ----------
 create table if not exists public.categories (
@@ -246,7 +246,7 @@ returns table (
   subtotal numeric, shipping numeric, total numeric,
   created_at timestamptz, order_items jsonb
 )
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, extensions as $$
   select o.id, o.order_code, o.customer_name, o.customer_phone,
          o.customer_city, o.customer_address, o.delivery_area,
          o.payment_method, o.status, o.status_history,
@@ -275,7 +275,7 @@ grant execute on function public.track_order(text, text) to anon, authenticated;
 -- never create an already-confirmed/delivered order.
 create or replace function public.place_order(p_order jsonb, p_items jsonb)
 returns text
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_id uuid;
   v_shipping numeric(12,2);
@@ -385,13 +385,13 @@ alter table public.admin_sessions    enable row level security;
 
 create or replace function public.admin_password_is_set()
 returns boolean language sql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
   select exists (select 1 from public.admin_credentials where id = 1 and username is not null);
 $$;
 
 create or replace function public.admin_new_session()
 returns text language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 declare v_token text;
 begin
   delete from public.admin_sessions where expires_at < now();
@@ -405,7 +405,7 @@ $$;
 
 create or replace function public.admin_setup_password(p_password text)
 returns text language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 begin
   if p_password is null or length(p_password) < 8 then
     raise exception 'Password must be at least 8 characters';
@@ -421,7 +421,7 @@ $$;
 
 create or replace function public.admin_login_password(p_password text)
 returns text language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 declare v_hash text;
 begin
   select password_hash into v_hash
@@ -438,7 +438,7 @@ $$;
 
 create or replace function public.admin_check_session(p_token text)
 returns boolean language sql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
   select exists (
     select 1 from public.admin_sessions
     where token_hash = encode(digest(coalesce(p_token,''), 'sha256'), 'hex')
@@ -447,14 +447,14 @@ $$;
 
 create or replace function public.admin_logout(p_token text)
 returns void language sql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
   delete from public.admin_sessions
   where token_hash = encode(digest(coalesce(p_token,''), 'sha256'), 'hex');
 $$;
 
 create or replace function public.admin_list_orders(p_token text)
 returns setof jsonb language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 begin
   if not public.admin_check_session(p_token) then
     raise exception 'Admin session expired. Please log in again.';
@@ -476,7 +476,7 @@ $$;
 create or replace function public.admin_update_order_status(
   p_token text, p_order_code text, p_status text)
 returns void language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 begin
   if not public.admin_check_session(p_token) then
     raise exception 'Admin session expired. Please log in again.';
@@ -500,7 +500,7 @@ $$;
 create or replace function public.admin_setup_credentials(
   p_username text, p_password text)
 returns text language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 begin
   if p_username is null or length(trim(p_username)) < 3 then
     raise exception 'Username must be at least 3 characters';
@@ -525,7 +525,7 @@ $$;
 create or replace function public.admin_login_credentials(
   p_username text, p_password text)
 returns text language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 declare v_user text; v_hash text;
 begin
   select username, password_hash into v_user, v_hash
@@ -544,7 +544,7 @@ $$;
 create or replace function public.admin_change_password(
   p_token text, p_current_password text, p_new_password text)
 returns void language plpgsql security definer
-set search_path = public as $$
+set search_path = public, extensions as $$
 declare v_hash text;
 begin
   if not public.admin_check_session(p_token) then

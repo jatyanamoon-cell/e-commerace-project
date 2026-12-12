@@ -13,5 +13,5 @@
 window.WM_SUPABASE = {
   url: "https://oandnbrbeprwuxfuavai.supabase.co",
   anonKey: "sb_publishable_rmp9UOc1e4OS7TTW2ZUptg_scvBfDto",
-	RESEND_API_KEY = "re_3LpUEMTt_DorCfFfKBmAH5aT4Lt5PGwg8"
+	
 };
