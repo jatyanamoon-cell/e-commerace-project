@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /order-confirmation.html
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /track-order.html
+
+Sitemap: https://www.wmcollections.store/sitemap.xml

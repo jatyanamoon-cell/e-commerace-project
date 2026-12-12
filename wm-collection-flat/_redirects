@@ -1,0 +1,2 @@
+# Netlify / Cloudflare Pages: hidden admin route
+/admin  /admin.html  200

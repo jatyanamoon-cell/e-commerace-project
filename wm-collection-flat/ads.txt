@@ -1,0 +1,5 @@
+# ads.txt - authorized digital sellers for WM Collections.
+# When you join Google AdSense (or another network), replace
+# the line below with the exact line they give you, e.g.:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# (placeholder only - not a real publisher ID)
